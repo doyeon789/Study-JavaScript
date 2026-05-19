@@ -22,10 +22,14 @@
       const btnHandler = function (event) {
         const inputData = inputTag.value;
         // tag를 만들자
-        const liTag = document.createElement("li");
-        liTag.textContent = inputData;
-        const ulTag = document.querySelector("ul");
-        ulTag.appendChild(liTag);
+        if (inputData.trim()) {
+          const liTag = document.createElement("li");
+          liTag.textContent = inputData;
+          const ulTag = document.querySelector("ul");
+          ulTag.appendChild(liTag);
+        } else {
+          alert("할 일을 입력하세요");
+        }
       };
 
       btnTag.addEventListener("click", btnHandler);
