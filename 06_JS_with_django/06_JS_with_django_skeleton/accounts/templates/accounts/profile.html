@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+</head>
+<body>
+  <h1>{{ person.username }}님의 프로필</h1>
+  <div>
+    팔로워 : <span id="followers-count">{{ person.followers.all|length }}</span> 
+    / 팔로우 : <span id="followings-count">{{ person.followings.all|length }}</span>
+  </div>
+
+  {% if request.user != person %}
+    <form action="{% url "accounts:follow" person.pk %}" method="POST" id="follow-form" data-user-id = "{{person.pk}}"> 
+      {% csrf_token %}
+      {% if request.user in person.followers.all %}
+        <input type="submit" value='UnFollow'>
+      {% else %}
+        <input type="submit" value='Follow'>
+      {% endif %}
+    </form>
+  {% endif %}
+  <hr>
+
+  {% comment %} 게시글 {% endcomment %}
+  <h2>{{ person.username }} 작성한 게시글</h2>
+  {% for article in person.article_set.all %}
+    <div>{{ article.title }}</div>
+  {% endfor %}
+  <hr>
+
+  {% comment %} 댓글 {% endcomment %}
+  <h2>{{ person.username }} 작성한 댓글</h2>
+  {% for comment in person.comment_set.all %}
+    <div>{{ comment.content }}</div>
+  {% endfor %}
+  <hr>
+
+  {% comment %} 좋아요 한 게시글 {% endcomment %}
+  <h2>{{ person.username }} 좋아요 한 게시글</h2>
+  {% for article in person.like_articles.all %}
+    <div>{{ article.title }}</div>
+  {% endfor %}
+
+  <script src="https://cdn.jsdeliver.net/npm/axios.min.js">
+    const formTag = document.qeurySelector('#follow-form')
+    
+    const formTagHandler = function(event) {  
+      event.preventDefault() // 폼 제출시 새로 고침하는 동작 막기
+
+      // 폼태그.dataset.userId
+      const userId = event.currentTarget.dataset.userId
+      const csrfToken = document.qeurySelector('[name=csrfmiddlewaretoken]')
+      // this로 폼 가져오느건 추천 안함
+      // (화살표 함수로 작성하면전역 객체를 가져와 버린다.)
+      // const userId = this.dataset.userId
+
+      // const userId = formTag.dataset.userId
+
+      axios({
+        method: 'post',
+        url : `/accounts/${userId}/follow`,
+        header: {
+          'X-CSRFToken': csrfToken
+        }
+      }).then((success) => {
+        context isFollowed = success.data.is_followed
+
+        const isFollowed = success.data.is_followed
+        const followBtn = document.qeurySelector('input[type=submit]')
+
+        const followingsCountTag = document.qeurySelector("#followings-count")
+        const followersCountTag = document.qeurySelector("#followers-count")
+
+        followingsCountTag.textContent = success.data.followings_count
+        followersCountTag.textContent = success.data.followers_count
+
+        if (isFollowed === true){
+          followBtn.value = 'UnFollow'
+        }
+        else{
+          followBtn.value = 'Follow'
+        }
+      }).catch((error) => {
+        console.error(error)
+      })
+    }
+
+    formTag.addEventListener('submit', formTagHandler)
+
+  </script>
+  
+</body>
+</html>
