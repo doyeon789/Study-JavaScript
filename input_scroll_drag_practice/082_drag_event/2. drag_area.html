@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Drag Event Test</title>
+    <style>
+        /* 최소한의 구분을 위한 CSS */
+        .drag-item {
+            width: 100px;
+            height: 50px;
+            background-color: #3498db;
+            color: white;
+            text-align: center;
+            line-height: 50px;
+            margin-bottom: 20px;
+            cursor: grab;
+        }
+
+        .drop-zone {
+            width: 250px;
+            height: 150px;
+            border: 3px dashed #ccc;
+            text-align: center;
+            line-height: 150px;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+
+        /* dragenter 상태일 때 바뀔 스타일 */
+        .drop-zone.over {
+            background-color: #2ecc71;
+            border-color: #27ae60;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="drag-item" draggable="true">드래그 요소</div>
+
+    <div class="drop-zone" id="box">여기에 드롭하세요</div>
+
+    <script>
+        const box = document.getElementById('box');
+
+        // 요소가 대상 영역 위로 들어올 때
+        box.addEventListener('dragenter', (e) => {
+            e.preventDefault();
+            console.log('dragenter: 영역 안으로 들어옴');
+            box.classList.add('over');
+            box.innerText = '놓으세요!';
+        });
+
+        // 요소가 대상 영역 위에 머물고 있는 동안 (계속 발생)
+        box.addEventListener('dragover', (e) => {
+            // 이 기본 동작을 취소해야만 drop 이벤트가 작동
+            e.preventDefault();
+            console.log('dragover: 영역 위에 머무는 중...');
+        });
+
+        // 요소가 대상 영역 밖으로 벗어날 때
+        box.addEventListener('dragleave', () => {
+            console.log('dragleave: 영역 밖으로 나감');
+            box.classList.remove('over');
+            box.innerText = '여기에 드롭하세요';
+        });
+
+        // 요소를 대상 영역 위에 놓는 순간
+        box.addEventListener('drop', (e) => {
+            e.preventDefault(); // 브라우저의 기본 동작 방지
+            console.log('drop: 드롭 완료!');
+            box.classList.remove('over');
+            box.innerText = '성공적으로 드롭됨!';
+        });
+    </script>
+
+</body>
+
+</html>

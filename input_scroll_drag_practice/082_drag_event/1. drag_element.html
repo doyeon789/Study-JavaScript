@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Drag Source Event Test</title>
+    <style>
+        /* 최소한의 구분을 위한 CSS */
+        .drag-item {
+            width: 100px;
+            height: 50px;
+            background-color: #3498db;
+            color: white;
+            text-align: center;
+            line-height: 50px;
+            cursor: grab;
+            margin-bottom: 20px;
+            transition: opacity 0.1s;
+        }
+
+        /* [dragstart] 때 시각적 효과를 주기 위한 클래스 */
+        .dragging {
+            opacity: 0.4;
+            border: 2px solid #2980b9;
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="drag-item" draggable="true" id="item">드래그 요소</div>
+
+    <script>
+        const item = document.getElementById('item');
+
+        // 1. [dragstart] 사용자가 요소를 끌기 시작하는 순간 발생
+        item.addEventListener('dragstart', (e) => {
+            console.log('🛫 dragstart: 드래그 시작! (마우스로 요소를 쥔 순간)');
+            item.classList.add('dragging'); // 드래그 시작 시 반투명하게 변경
+        });
+
+        // 2. [drag] 사용자가 요소를 끌고 다니는 과정 동안 계속 발생 (움직이는 내내 실행)
+        item.addEventListener('drag', () => {
+            console.log('🏃 drag: 요소를 끌고 이동하는 중...');
+        });
+
+        // 3. [dragend] 마우스 버튼을 놓거나 드래그가 끝나는 순간 발생
+        item.addEventListener('dragend', () => {
+            console.log('🛬 dragend: 드래그가 완전히 끝남!');
+            item.classList.remove('dragging'); // 원래 상태(불투명)로 복귀
+        });
+    </script>
+
+</body>
+
+</html>
